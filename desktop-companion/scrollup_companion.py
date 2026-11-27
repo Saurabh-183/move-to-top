@@ -1,20 +1,19 @@
 """
-ScrollUp & ScrollDown Desktop Companion (Professional Edition)
--------------------------------------------------------------
-A modern, frameless, dark-mode Always-On-Top floating utility designed
+ScrollUp & ScrollDown Desktop Companion (Glass & Rounded Edition)
+----------------------------------------------------------------
+A modern, translucent, rounded floating glass widget designed
 specifically for frontend developers and power users.
 Smoothly scrolls ANY application (ChatGPT in Chrome/Edge, Adobe Acrobat PDFs,
 Windows Photo Viewer, VS Code, Word, etc.) to the absolute top or bottom,
-PLUS searches for any word, stops directly at it, and cycles through
-every occurrence with "Next ❯" and "❮ Prev"!
+with word search, live mouse cursor tracking, and Next/Prev cycling!
 
 Features:
-- Frameless luxury glass-style UI with custom drag titlebar and close controls
-- Live Target Detector: Dynamically detects and displays the exact window under your cursor
-- Universal Word Search & Stop: Searches the word in target app and halts directly at it
-- "Next Word ❯" & "❮ Prev Word" cycling to jump between all occurrences
-- Segmented modern speed controls (Normal, Fast, Turbo)
-- Responsive layout where no buttons or text are clipped
+- Rounded Window Geometry: Genuine Win32 GDI rounded window region (no sharp rectangle box)
+- Translucent Frosted Glass: Configurable alpha transparency (92% / 100%)
+- Proper Mouse Cursor Feedback: Hand pointer on all buttons, fleur on drag handle
+- Live Mouse Coordinate & Target Tracker: Shows live cursor X/Y and window title
+- Word Search & Stop: Jumps to and stops at target words with "Next ❯" and "❮ Prev"
+- Segmented Speed Controls: Normal (1x), Fast (3x), Turbo (7x)
 - Zero external dependencies: Python tkinter + Win32 ctypes only.
 """
 
@@ -35,23 +34,35 @@ VK_RETURN = 0x0D
 VK_F3 = 0x72
 KEYEVENTF_KEYUP = 0x0002
 GA_ROOT = 2
+DWMWA_WINDOW_CORNER_PREFERENCE = 33
+DWMWCP_ROUND = 2
 
 user32 = ctypes.windll.user32
+gdi32 = ctypes.windll.gdi32
 
 class POINT(ctypes.Structure):
     _fields_ = [("x", ctypes.c_long), ("y", ctypes.c_long)]
 
 
-class ProfessionalScrollCompanion:
+class RoundedGlassScrollCompanion:
     def __init__(self, root):
         self.root = root
-        self.root.title("ScrollUp Pro")
-        self.root.geometry("400x345")
+        self.root.title("ScrollUp Pro Glass")
+        self.width = 410
+        self.height = 365
+        self.root.geometry(f"{self.width}x{self.height}")
         self.root.resizable(False, False)
         self.root.attributes("-topmost", True)
 
-        # Make window frameless for modern appearance
+        # Translucent glass effect (92% opacity)
+        self.current_alpha = 0.92
+        self.root.attributes("-alpha", self.current_alpha)
+
+        # Make window frameless
         self.root.overrideredirect(True)
+
+        # Apply rounded corners to window
+        self.apply_rounded_window_corners()
 
         # Drag tracking
         self.drag_x = 0
@@ -78,24 +89,47 @@ class ProfessionalScrollCompanion:
         self.setup_hotkeys()
         self.start_cursor_polling()
 
+    def apply_rounded_window_corners(self):
+        """Applies true physical rounded corners to the Windows OS window frame"""
+        self.root.update_idletasks()
+        try:
+            hwnd = user32.GetParent(self.root.winfo_id()) or self.root.winfo_id()
+
+            # 1. Windows 11 DWM native rounded attribute
+            try:
+                ctypes.windll.dwmapi.DwmSetWindowAttribute(
+                    hwnd,
+                    DWMWA_WINDOW_CORNER_PREFERENCE,
+                    ctypes.byref(ctypes.c_int(DWMWCP_ROUND)),
+                    ctypes.sizeof(ctypes.c_int)
+                )
+            except Exception:
+                pass
+
+            # 2. Universal Win32 GDI Rounded Window Region (Radius 28px)
+            rgn = gdi32.CreateRoundRectRgn(0, 0, self.width, self.height, 28, 28)
+            user32.SetWindowRgn(hwnd, rgn, True)
+        except Exception:
+            pass
+
     def setup_ui(self):
-        # Outer Border Frame
+        # Outer Border Frame (Creates a smooth rounded glass border)
         self.border_frame = tk.Frame(self.root, bg="#334155", bd=1)
         self.border_frame.pack(fill="both", expand=True)
 
         # Main Dark Body
-        self.main_container = tk.Frame(self.border_frame, bg="#090d16")
+        self.main_container = tk.Frame(self.border_frame, bg="#070a13")
         self.main_container.pack(fill="both", expand=True, padx=1, pady=1)
 
-        # 1. Custom Frameless Titlebar
-        self.titlebar = tk.Frame(self.main_container, bg="#0f172a", height=38)
+        # 1. Custom Draggable Titlebar
+        self.titlebar = tk.Frame(self.main_container, bg="#0f172a", height=38, cursor="fleur")
         self.titlebar.pack(fill="x", side="top")
         self.titlebar.pack_propagate(False)
 
         self.titlebar.bind("<Button-1>", self.on_drag_start)
         self.titlebar.bind("<B1-Motion>", self.on_drag_motion)
 
-        title_content = tk.Frame(self.titlebar, bg="#0f172a")
+        title_content = tk.Frame(self.titlebar, bg="#0f172a", cursor="fleur")
         title_content.pack(side="left", padx=12, pady=6)
         title_content.bind("<Button-1>", self.on_drag_start)
         title_content.bind("<B1-Motion>", self.on_drag_motion)
@@ -105,7 +139,8 @@ class ProfessionalScrollCompanion:
             text="⚡",
             font=("Segoe UI", 11, "bold"),
             fg="#22c55e",
-            bg="#0f172a"
+            bg="#0f172a",
+            cursor="fleur"
         )
         app_icon.pack(side="left", padx=(0, 6))
 
@@ -114,24 +149,45 @@ class ProfessionalScrollCompanion:
             text="ScrollUp Pro",
             font=("Segoe UI", 10, "bold"),
             fg="#f8fafc",
-            bg="#0f172a"
+            bg="#0f172a",
+            cursor="fleur"
         )
         app_name.pack(side="left")
 
-        badge = tk.Label(
+        glass_badge = tk.Label(
             title_content,
-            text="WIN32 SUITE",
+            text="GLASS UI",
             font=("Segoe UI", 7, "bold"),
             fg="#38bdf8",
             bg="#1e293b",
             padx=5,
-            pady=1
+            pady=1,
+            cursor="fleur"
         )
-        badge.pack(side="left", padx=6)
+        glass_badge.pack(side="left", padx=6)
 
-        # Window Close Control
+        # Window Controls (Opacity Toggle + Close)
         controls_frame = tk.Frame(self.titlebar, bg="#0f172a")
         controls_frame.pack(side="right", padx=6)
+
+        # Transparency toggle button
+        self.alpha_btn = tk.Button(
+            controls_frame,
+            text="👓 92%",
+            command=self.toggle_transparency,
+            font=("Segoe UI", 8, "bold"),
+            bg="#1e293b",
+            fg="#94a3b8",
+            activebackground="#334155",
+            activeforeground="white",
+            relief="flat",
+            bd=0,
+            padx=6,
+            pady=2,
+            cursor="hand2"
+        )
+        self.alpha_btn.pack(side="left", padx=(0, 6))
+        self.bind_hover(self.alpha_btn, "#334155", "#1e293b", "white", "#94a3b8")
 
         close_btn = tk.Button(
             controls_frame,
@@ -152,10 +208,10 @@ class ProfessionalScrollCompanion:
         self.bind_hover(close_btn, "#dc2626", "#0f172a", "white", "#94a3b8")
 
         # 2. Main Content Body
-        content_frame = tk.Frame(self.main_container, bg="#090d16", padx=14, pady=10)
+        content_frame = tk.Frame(self.main_container, bg="#070a13", padx=14, pady=10)
         content_frame.pack(fill="both", expand=True)
 
-        # Live Target Window Detection Box
+        # Live Mouse Cursor & Target Window Card (Solves "mouse have properly")
         self.target_box = tk.Frame(content_frame, bg="#0f172a", bd=1, relief="solid")
         self.target_box.configure(highlightbackground="#1e293b", highlightcolor="#1e293b", highlightthickness=1)
         self.target_box.pack(fill="x", pady=(0, 8))
@@ -163,32 +219,34 @@ class ProfessionalScrollCompanion:
         target_header = tk.Frame(self.target_box, bg="#0f172a", padx=10, pady=3)
         target_header.pack(fill="x")
 
-        target_icon = tk.Label(target_header, text="🎯", font=("Segoe UI", 9), bg="#0f172a")
+        target_icon = tk.Label(target_header, text="🖱️", font=("Segoe UI", 9), bg="#0f172a")
         target_icon.pack(side="left", padx=(0, 4))
 
         target_title = tk.Label(
             target_header,
-            text="TARGET WINDOW UNDER MOUSE",
+            text="ACTIVE MOUSE TARGET & POSITION",
             font=("Segoe UI", 7, "bold"),
             fg="#94a3b8",
             bg="#0f172a"
         )
         target_title.pack(side="left")
 
-        self.target_status_dot = tk.Label(
+        # Live Mouse Coordinates
+        self.coords_lbl = tk.Label(
             target_header,
-            text="● Locked",
+            text="X: 0, Y: 0",
             font=("Segoe UI", 7, "bold"),
-            fg="#22c55e",
+            fg="#38bdf8",
             bg="#0f172a"
         )
-        self.target_status_dot.pack(side="right")
+        self.coords_lbl.pack(side="right")
 
+        # Target Window Name Label
         self.target_name_lbl = tk.Label(
             self.target_box,
             text="Hover over any window (Chrome, PDF, etc.)...",
             font=("Segoe UI", 8, "bold"),
-            fg="#38bdf8",
+            fg="#22c55e",
             bg="#0f172a",
             padx=10,
             pady=2,
@@ -196,7 +254,7 @@ class ProfessionalScrollCompanion:
         )
         self.target_name_lbl.pack(fill="x")
 
-        # 3. Dedicated Word Search & Stop Section ("Next, Next, Next" feature)
+        # 3. Dedicated Word Search & Stop Card (Next / Next / Next)
         search_card = tk.Frame(content_frame, bg="#0f172a", bd=1, relief="solid")
         search_card.configure(highlightbackground="#1e293b", highlightcolor="#1e293b", highlightthickness=1)
         search_card.pack(fill="x", pady=(0, 8))
@@ -232,14 +290,15 @@ class ProfessionalScrollCompanion:
         self.search_entry = tk.Entry(
             search_input_frame,
             font=("Segoe UI", 9),
-            bg="#090d16",
+            bg="#070a13",
             fg="#f8fafc",
             insertbackground="#38bdf8",
             relief="flat",
             bd=0,
             highlightbackground="#334155",
             highlightcolor="#f59e0b",
-            highlightthickness=1
+            highlightthickness=1,
+            cursor="xterm"
         )
         self.search_entry.pack(side="left", fill="x", expand=True, padx=(0, 4), ipady=3)
         self.search_entry.insert(0, "docker")
@@ -264,7 +323,6 @@ class ProfessionalScrollCompanion:
         find_btn.pack(side="left", padx=(0, 4))
         self.bind_hover(find_btn, "#f59e0b", "#d97706", "white", "white")
 
-        # Next / Prev Navigation Buttons
         prev_btn = tk.Button(
             search_input_frame,
             text="❮ Prev",
@@ -302,7 +360,7 @@ class ProfessionalScrollCompanion:
         self.bind_hover(next_btn, "#3b82f6", "#2563eb", "white", "white")
 
         # 4. Action Buttons Row (Auto to Top | Auto to Bottom | Stop)
-        btn_row = tk.Frame(content_frame, bg="#090d16")
+        btn_row = tk.Frame(content_frame, bg="#070a13")
         btn_row.pack(fill="x", pady=(0, 8))
 
         self.top_btn = tk.Button(
@@ -316,7 +374,7 @@ class ProfessionalScrollCompanion:
             activeforeground="white",
             relief="flat",
             bd=0,
-            pady=6,
+            pady=7,
             cursor="hand2"
         )
         self.top_btn.pack(side="left", fill="x", expand=True, padx=(0, 3))
@@ -333,7 +391,7 @@ class ProfessionalScrollCompanion:
             activeforeground="white",
             relief="flat",
             bd=0,
-            pady=6,
+            pady=7,
             cursor="hand2"
         )
         self.bottom_btn.pack(side="left", fill="x", expand=True, padx=(2, 3))
@@ -351,22 +409,22 @@ class ProfessionalScrollCompanion:
             relief="flat",
             bd=0,
             padx=12,
-            pady=6,
+            pady=7,
             cursor="hand2"
         )
         self.stop_btn.pack(side="right", padx=(2, 0))
         self.bind_hover(self.stop_btn, "#475569", "#334155", "white", "#e2e8f0")
 
-        # 5. Modern Speed Segmented Control Pills
-        speed_row = tk.Frame(content_frame, bg="#090d16")
+        # 5. Speed Segmented Control Pills
+        speed_row = tk.Frame(content_frame, bg="#070a13")
         speed_row.pack(fill="x", pady=(0, 8))
 
         speed_lbl = tk.Label(
             speed_row,
-            text="Speed:",
+            text="Speed Profile:",
             font=("Segoe UI", 8, "bold"),
             fg="#94a3b8",
-            bg="#090d16"
+            bg="#070a13"
         )
         speed_lbl.pack(side="left", padx=(0, 6))
 
@@ -395,7 +453,7 @@ class ProfessionalScrollCompanion:
             self.speed_buttons[val] = btn
 
         # 6. Footer Bar
-        footer_frame = tk.Frame(content_frame, bg="#090d16")
+        footer_frame = tk.Frame(content_frame, bg="#070a13")
         footer_frame.pack(fill="x", side="bottom")
 
         hotkey_lbl = tk.Label(
@@ -403,7 +461,7 @@ class ProfessionalScrollCompanion:
             text="Space: Start • Esc: Stop",
             font=("Segoe UI", 7),
             fg="#64748b",
-            bg="#090d16"
+            bg="#070a13"
         )
         hotkey_lbl.pack(side="left")
 
@@ -412,7 +470,7 @@ class ProfessionalScrollCompanion:
             text="Status: Ready",
             font=("Segoe UI", 8, "bold"),
             fg="#22c55e",
-            bg="#090d16"
+            bg="#070a13"
         )
         self.status_lbl.pack(side="right")
 
@@ -430,6 +488,15 @@ class ProfessionalScrollCompanion:
         x = self.root.winfo_x() + deltax
         y = self.root.winfo_y() + deltay
         self.root.geometry(f"+{x}+{y}")
+
+    def toggle_transparency(self):
+        if self.current_alpha < 0.98:
+            self.current_alpha = 1.0
+            self.alpha_btn.configure(text="👓 100%")
+        else:
+            self.current_alpha = 0.92
+            self.alpha_btn.configure(text="👓 92%")
+        self.root.attributes("-alpha", self.current_alpha)
 
     def on_search_focus_in(self):
         if self.search_entry.get() == "docker":
@@ -449,7 +516,7 @@ class ProfessionalScrollCompanion:
 
     # ==================== WORD SEARCH & STOP AUTOMATION ====================
     def find_and_stop_word(self):
-        """Searches word in target application (Chrome/Edge/Acrobat) and halts right at it"""
+        """Searches word in target application and halts right at it"""
         self.stop_scroll()
         query = self.search_entry.get().strip()
         if not query:
@@ -461,36 +528,31 @@ class ProfessionalScrollCompanion:
 
         if self.current_target_hwnd:
             try:
-                # Set target window as foreground
                 user32.SetForegroundWindow(self.current_target_hwnd)
                 time.sleep(0.08)
 
-                # Copy search word to clipboard
                 self.root.clipboard_clear()
                 self.root.clipboard_append(query)
                 self.root.update()
 
-                # Send Ctrl + F to target window
                 user32.keybd_event(VK_CONTROL, 0, 0, 0)
                 user32.keybd_event(ord('F'), 0, 0, 0)
                 user32.keybd_event(ord('F'), 0, KEYEVENTF_KEYUP, 0)
                 user32.keybd_event(VK_CONTROL, 0, KEYEVENTF_KEYUP, 0)
                 time.sleep(0.08)
 
-                # Send Ctrl + V to paste word
                 user32.keybd_event(VK_CONTROL, 0, 0, 0)
                 user32.keybd_event(ord('V'), 0, 0, 0)
                 user32.keybd_event(ord('V'), 0, KEYEVENTF_KEYUP, 0)
                 user32.keybd_event(VK_CONTROL, 0, KEYEVENTF_KEYUP, 0)
                 time.sleep(0.05)
 
-                # Send Enter (Instantly jumps and stops at first match!)
                 user32.keybd_event(VK_RETURN, 0, 0, 0)
                 user32.keybd_event(VK_RETURN, 0, KEYEVENTF_KEYUP, 0)
 
                 self.status_lbl.configure(text=f"Stopped at '{query}'", fg="#22c55e")
                 self.match_indicator.configure(text="Match #1 • Click Next ❯", fg="#38bdf8")
-            except Exception as e:
+            except Exception:
                 self.status_lbl.configure(text="Ready", fg="#22c55e")
 
     def next_word_match(self):
@@ -503,7 +565,6 @@ class ProfessionalScrollCompanion:
                 user32.SetForegroundWindow(self.current_target_hwnd)
                 time.sleep(0.05)
 
-                # In Chrome, Edge, Acrobat, Word, Enter or F3 jumps to the NEXT occurrence
                 user32.keybd_event(VK_RETURN, 0, 0, 0)
                 user32.keybd_event(VK_RETURN, 0, KEYEVENTF_KEYUP, 0)
 
@@ -522,7 +583,6 @@ class ProfessionalScrollCompanion:
                 user32.SetForegroundWindow(self.current_target_hwnd)
                 time.sleep(0.05)
 
-                # Shift + Enter jumps to PREVIOUS match
                 user32.keybd_event(VK_SHIFT, 0, 0, 0)
                 user32.keybd_event(VK_RETURN, 0, 0, 0)
                 user32.keybd_event(VK_RETURN, 0, KEYEVENTF_KEYUP, 0)
@@ -574,11 +634,17 @@ class ProfessionalScrollCompanion:
             user32.mouse_event(MOUSEEVENTF_WHEEL, 0, 0, delta, 0)
             time.sleep(self.scroll_delay)
 
+    # ==================== LIVE MOUSE CURSOR & TARGET TRACKING ====================
     def start_cursor_polling(self):
         def poll():
             try:
                 pt = POINT()
                 user32.GetCursorPos(ctypes.byref(pt))
+
+                # Update live mouse coordinates
+                self.coords_lbl.configure(text=f"X: {pt.x}, Y: {pt.y}")
+
+                # Update target window under mouse
                 hwnd = user32.WindowFromPoint(pt)
                 if hwnd:
                     root_hwnd = user32.GetAncestor(hwnd, GA_ROOT) or hwnd
@@ -591,19 +657,18 @@ class ProfessionalScrollCompanion:
                         self.current_target_hwnd = root_hwnd
                         self.current_target_title = title
                         display_text = title if len(title) <= 42 else title[:39] + "..."
-                        self.target_name_lbl.configure(text=display_text, fg="#38bdf8")
-                        self.target_status_dot.configure(text="● Target Locked", fg="#22c55e")
+                        self.target_name_lbl.configure(text=display_text, fg="#22c55e")
             except Exception:
                 pass
 
-            self.root.after(350, poll)
+            self.root.after(250, poll)
 
         poll()
 
 
 def main():
     root = tk.Tk()
-    app = ProfessionalScrollCompanion(root)
+    app = RoundedGlassScrollCompanion(root)
     root.mainloop()
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Monitor, Terminal, Zap, Play, CheckCircle2, Shield, MousePointer, Cpu, Crosshair, Sparkles } from 'lucide-react';
+import { Monitor, Terminal, Zap, Play, CheckCircle2, Shield, MousePointer, Cpu, Crosshair, Sparkles, Eye } from 'lucide-react';
 
 export function DesktopCompanionCard() {
   return (
@@ -11,48 +11,48 @@ export function DesktopCompanionCard() {
         <div>
           <div className="flex items-center space-x-2 text-emerald-400 font-bold text-xs tracking-wider uppercase mb-2">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>Windows Desktop Companion • Professional Edition</span>
+            <span>Windows Desktop Companion • Glass & Rounded Edition</span>
           </div>
           <h2 className="text-3xl font-black text-white tracking-tight">
-            ScrollUp Pro Windows Utility
+            ScrollUp Pro Glass Utility
           </h2>
           <p className="text-sm text-slate-300 mt-2 max-w-2xl leading-relaxed">
-            Frameless modern Always-On-Top widget featuring an <strong>Active Target Detector Box</strong>. It live-detects the exact window under your cursor (Chrome, Adobe Acrobat, Edge, VS Code) and scrolls it with zero clipping!
+            A luxury, <strong>translucent rounded glass widget</strong> (no harsh rectangle box). Features real-time <strong>mouse cursor coordinates</strong>, live target window detection, word search with &quot;Next ❯&quot; cycling, and smooth auto-climb!
           </p>
         </div>
 
         <div className="bg-slate-900/90 px-5 py-4 rounded-2xl border border-white/10 flex items-center space-x-4 shrink-0 shadow-lg">
-          <Cpu className="w-6 h-6 text-emerald-400" />
+          <Eye className="w-6 h-6 text-emerald-400" />
           <div className="text-xs">
-            <div className="text-slate-400 font-medium">Architecture:</div>
+            <div className="text-slate-400 font-medium">Design Specs:</div>
             <div className="font-mono text-xs font-bold text-emerald-400 mt-0.5">
-              Frameless Win32 • Zero External Pip Packages
+              28px Rounded Region • 92% Frosted Glass
             </div>
           </div>
         </div>
       </div>
 
       {/* Visual Live Target Mockup */}
-      <div className="bg-slate-900/90 border border-white/10 rounded-2xl p-5 shadow-inner">
+      <div className="bg-slate-900/90 border border-white/10 rounded-3xl p-6 shadow-inner">
         <div className="flex items-center justify-between mb-3 text-xs">
           <span className="font-bold text-slate-300 flex items-center gap-1.5">
             <Crosshair className="w-4 h-4 text-sky-400" />
-            Live Cursor Target Detection
+            Live Mouse Tracking & Active Target Window
           </span>
           <span className="text-emerald-400 font-mono text-[11px] font-bold">● Active Target Locked</span>
         </div>
 
-        <div className="bg-slate-950 border border-white/10 rounded-xl p-3.5 flex items-center justify-between gap-4">
-          <div className="flex items-center space-x-3">
-            <span className="text-xl">🎯</span>
+        <div className="bg-slate-950 border border-white/10 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center space-x-3.5">
+            <span className="text-2xl">🖱️</span>
             <div>
-              <div className="text-[10px] text-slate-400 uppercase tracking-wider font-bold">Target Window Detected:</div>
+              <div className="text-[10px] text-slate-400 uppercase tracking-wider font-bold">Mouse Position & Target:</div>
               <div className="text-sm font-bold text-sky-300 font-mono">ChatGPT - Google Chrome</div>
             </div>
           </div>
-          <div className="text-right">
-            <span className="text-[11px] text-slate-400 font-mono bg-slate-900 border border-white/10 px-2 py-1 rounded">
-              Ready to Scroll
+          <div className="flex items-center space-x-2">
+            <span className="text-xs text-brand-300 font-mono bg-brand-500/10 border border-brand-500/20 px-2.5 py-1 rounded-xl">
+              Cursor: X: 1420, Y: 830
             </span>
           </div>
         </div>
@@ -115,7 +115,7 @@ export function DesktopCompanionCard() {
           <div className="flex items-start space-x-3">
             <span className="w-6 h-6 rounded-full bg-slate-800 text-slate-300 text-xs font-bold flex items-center justify-center shrink-0 border border-white/10">3</span>
             <div className="text-xs text-slate-300 leading-relaxed">
-              Drag the sleek frameless widget anywhere on your screen. The <strong>Target Box</strong> will automatically identify any window your mouse hovers over! Click <strong>&quot;▲ Auto to Top&quot;</strong> or press <kbd className="bg-slate-800 border border-white/10 px-1.5 py-0.5 rounded text-white font-mono font-bold">Space</kbd>! Press <kbd className="bg-slate-800 border border-white/10 px-1.5 py-0.5 rounded text-white font-mono font-bold">Esc</kbd> anytime to pause.
+              The <strong>rounded, translucent glass pill</strong> will float on your screen. The <strong>Target Box</strong> will track your mouse coordinates and identify any active window! Click <strong>&quot;▲ Auto to Top&quot;</strong>, <strong>&quot;▼ Auto to Bottom&quot;</strong>, or type any word to <strong>Find & Stop</strong> with <strong>&quot;Next ❯&quot;</strong>!
             </div>
           </div>
         </div>
