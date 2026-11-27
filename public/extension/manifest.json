@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "ScrollUp & Down - Universal Page & ChatGPT Scroller",
+  "version": "1.1.0",
+  "description": "Effortlessly scroll to the absolute top or bottom of ChatGPT, PDFs, images, and any webpage on Chrome and Edge.",
+  "permissions": [
+    "activeTab",
+    "storage"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Scroll Controls"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "css": ["styles.css"],
+      "run_at": "document_end"
+    }
+  ],
+  "commands": {
+    "scroll-to-top": {
+      "suggested_key": {
+        "default": "Alt+Up",
+        "mac": "Alt+Up"
+      },
+      "description": "Auto scroll to top until reached"
+    },
+    "scroll-to-bottom": {
+      "suggested_key": {
+        "default": "Alt+Down",
+        "mac": "Alt+Down"
+      },
+      "description": "Auto scroll to bottom until reached"
+    }
+  }
+}
